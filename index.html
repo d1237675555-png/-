@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Книга рецептов</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#7a4a2f">
+  <link rel="stylesheet" href="style.css">
+
+<style>
+/* MOBILE EXTRA */
+@media (max-width: 700px) {
+  body {
+    background: #fff3df;
+  }
+
+  .layout {
+    display: block;
+  }
+
+  aside {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: 14px;
+    border-radius: 0 0 22px 22px;
+  }
+
+  .logo {
+    font-size: 22px;
+  }
+
+  .sub {
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+
+  aside .user {
+    display: inline-block;
+    width: auto;
+    margin-right: 6px;
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    font-size: 15px;
+  }
+
+  aside button[onclick="downloadBackup()"],
+  aside button[onclick*="importFile"] {
+    display: inline-block;
+    width: calc(50% - 6px) !important;
+    font-size: 14px;
+    padding: 10px;
+  }
+
+  aside p {
+    display: none;
+  }
+
+  main {
+    padding: 14px;
+  }
+
+  .hero {
+    padding: 20px;
+    border-radius: 22px;
+    margin-bottom: 14px;
+  }
+
+  .hero h1 {
+    font-size: 26px;
+    line-height: 1.1;
+  }
+
+  .panel {
+    padding: 14px;
+    border-radius: 18px;
+    margin-bottom: 14px;
+  }
+
+  .add-grid,
+  .topbar {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+    padding: 13px;
+  }
+
+  textarea {
+    min-height: 90px;
+  }
+
+  .recipes {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .card {
+    padding: 15px;
+    border-radius: 20px;
+  }
+
+  .card h3 {
+    font-size: 21px;
+  }
+
+  pre {
+    max-height: none;
+    font-size: 15px;
+  }
+
+  .actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .actions button {
+    font-size: 14px;
+    padding: 10px;
+  }
+
+  .count {
+    padding: 0 4px;
+  }
+}
+</style>
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Рецепты">
+  <meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">🍳</div>
+      <div>
+        <h1>Книга рецептов</h1>
+        <p>Домашная кулинарная книга</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>👨‍👩‍👦 Пользователи</h2>
+
+      <div class="user-add">
+        <input id="newUserName" placeholder="Имя">
+        <button onclick="addUser()">+</button>
+      </div>
+
+      <div id="usersList" class="users-list"></div>
+    </div>
+
+    <div class="panel">
+      <h2>💾 Сохранение</h2>
+
+      <button class="side-btn" onclick="exportData()">⬇️ Скачать рецепты</button>
+
+      <label class="side-btn file-btn">
+        ⬆️ Загрузить рецепты
+        <input type="file" id="importFile" accept=".json" onchange="importData(event)">
+      </label>
+
+      <button class="side-btn danger-light" onclick="resetSeed()">🔄 Вернуть базовые рецепты</button>
+
+      <p class="hint">
+        Скачай файл — это резервная копия всех пользователей и рецептов.
+      </p>
+    </div>
+
+    <button class="share-btn" onclick="copyShareLink()">🔗 Ссылка для мамы</button>
+
+    <button class="install-btn" onclick="installApp()">📲 Установить как приложение</button>
+  </aside>
+
+  <main class="content">
+
+    <section class="hero">
+      <div class="hero-text">
+        <span class="tag">🍽 Семейная коллекция</span>
+        <h2>Готовим, сохраняем и не теряем рецепты</h2>
+        <p>
+          Выбирай пользователя, добавляй рецепты, ищи по ингредиентам
+          и сохраняй всю книгу в файл.
+        </p>
+      </div>
+
+      <div class="hero-current">
+        <div class="book-icon">📖</div>
+        <p>Сейчас открыт</p>
+        <h3 id="currentUserTitle">папа</h3>
+      </div>
+    </section>
+
+    <section class="form-card">
+      <div class="section-head">
+        <h2>➕ Новый рецепт</h2>
+        <span>Запиши блюдо в книгу</span>
+      </div>
+
+      <div class="grid">
+        <input id="title" placeholder="Название рецепта">
+        <input id="category" placeholder="Категория: суп, десерт, выпечка">
+      </div>
+
+      <textarea id="ingredients" placeholder="Ингредиенты:
+Кефир — 300 мл
+Мука — 210 г
+Соль — щепотка"></textarea>
+
+      <textarea id="steps" placeholder="Приготовление:
+1. Смешать ингредиенты
+2. Разогреть сковороду
+3. Жарить до готовности"></textarea>
+
+      <button class="main-btn" onclick="addRecipe()">Сохранить рецепт</button>
+    </section>
+
+    <section class="toolbar">
+      <input id="search" placeholder="🔎 Поиск по названию, ингредиентам или шагам..." oninput="renderRecipes()">
+
+      <select id="categoryFilter" onchange="renderRecipes()">
+        <option value="">Все категории</option>
+      </select>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h2>🍽 Рецепты</h2>
+        <span id="recipeCount">0 рецептов</span>
+      </div>
+
+      <div id="recipes" class="recipes-grid"></div>
+    </section>
+
+  </main>
+
+</div>
+
+<script src="app.js"></script>
+<script src="admin-upgrade.js"></script>
+<script src="features-upgrade.js"></script>
+
+<div style="position:fixed;right:16px;bottom:16px;z-index:9999">
+  <a href="./install.html" style="display:block;background:#f4ad55;color:#2e241d;padding:14px 18px;border-radius:999px;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;box-shadow:0 10px 25px rgba(0,0,0,.22)">📲 Установить</a>
+</div>
+
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./service-worker.js").catch(function () {});
+  });
+}
+</script>
+
+</body>
+</html>

@@ -999,3 +999,10 @@ body {
     font-size: 22px !important;
   }
 }
+
+/* Убираем лишние кнопки сохранения/установки */
+.panel:has(.side-btn),
+.share-btn,
+.install-btn {
+  display: none !important;
+}
